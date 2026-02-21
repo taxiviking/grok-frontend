@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { imageEdit } from "../lib/grokApi";
 import ImageUpload from "../components/ImageUpload";
+import { saveImageLocally } from "../lib/saveImage";
 
 export default function ImageToImage() {
   const [preview, setPreview] = useState<string | null>(null);
@@ -32,6 +33,7 @@ export default function ImageToImage() {
     try {
       const url = await imageEdit(prompt.trim(), preview);
       setResultUrl(url);
+      void saveImageLocally(url, 'image-to-image');
     } catch (err) {
       setError(err instanceof Error ? err.message : "Request failed");
     } finally {

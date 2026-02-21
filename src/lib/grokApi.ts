@@ -1,16 +1,10 @@
 import { createXai } from "@ai-sdk/xai";
 import { generateImage } from "ai";
 
-let userApiKey: string | null = null;
-
-/** Set the API key from the UI input (overrides env). Pass null to clear. */
-export function setGrokApiKey(key: string | null): void {
-  userApiKey = key?.trim() || null;
-}
-
 function getApiKey(): string {
-  if (!userApiKey) throw new Error("Grok API key is not set. Please log in.");
-  return userApiKey;
+  const key = import.meta.env.VITE_GROK_API_KEY ?? null;
+  if (!key) throw new Error("VITE_GROK_API_KEY is not set in .env");
+  return key;
 }
 
 const getBaseUrl = () =>

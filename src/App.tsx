@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link, Routes, Route, useNavigate, useLocation } from "react-router-dom";
+import { Link, Routes, Route, useLocation } from "react-router-dom";
 
 const SITE_TITLE = "Grok Image & Video";
 
@@ -8,7 +8,6 @@ const GITHUB_REPO = "https://github.com/DE0CH/grok-frontend";
 
 const PAGE_TITLES: Record<string, string> = {
   "/": "Image to Image",
-  "/login": "Log in",
   "/text-to-image": "Text to Image",
   "/image-to-video": "Image to Video",
 };
@@ -20,45 +19,19 @@ function usePageTitle() {
     document.title = pageTitle ? `${pageTitle} — ${SITE_TITLE}` : `Not found — ${SITE_TITLE}`;
   }, [pathname]);
 }
-import { setGrokApiKey } from "./lib/grokApi";
-import { getApiKeyFromCookie, clearApiKeyCookie } from "./lib/cookies";
-import Login from "./pages/Login";
 import ImageToImage from "./pages/ImageToImage";
 import ImageToVideo from "./pages/ImageToVideo";
 import TextToImage from "./pages/TextToImage";
 import NotFound from "./pages/NotFound";
 import "./App.css";
 
-function ProtectedLayout({ children }: { children: React.ReactNode }) {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const key = getApiKeyFromCookie();
-
-  useEffect(() => {
-    if (!key) {
-      navigate("/login", { state: { from: location }, replace: true });
-    } else {
-      setGrokApiKey(key);
-    }
-  }, [key, navigate, location]);
-
-  if (!key) return null;
-
-  const handleLogout = () => {
-    clearApiKeyCookie();
-    setGrokApiKey(null);
-    navigate("/login");
-  };
-
+function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <nav className="nav">
         <Link to="/">Image to Image</Link>
         <Link to="/text-to-image">Text to Image</Link>
         <Link to="/image-to-video">Image to Video</Link>
-        <button type="button" className="nav-logout" onClick={handleLogout}>
-          Log out
-        </button>
       </nav>
       <main>{children}</main>
     </>
@@ -71,29 +44,28 @@ function App() {
     <div className="app-layout">
       <div className="app-content">
         <Routes>
-          <Route path="/login" element={<Login />} />
           <Route
             path="/"
             element={
-              <ProtectedLayout>
+              <Layout>
                 <ImageToImage />
-              </ProtectedLayout>
+              </Layout>
             }
           />
           <Route
             path="/text-to-image"
             element={
-              <ProtectedLayout>
+              <Layout>
                 <TextToImage />
-              </ProtectedLayout>
+              </Layout>
             }
           />
           <Route
             path="/image-to-video"
             element={
-              <ProtectedLayout>
+              <Layout>
                 <ImageToVideo />
-              </ProtectedLayout>
+              </Layout>
             }
           />
           <Route path="*" element={<NotFound />} />

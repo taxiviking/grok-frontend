@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { imageToVideo } from "../lib/grokApi";
 import ImageUpload from "../components/ImageUpload";
+import { saveImageLocally } from "../lib/saveImage";
 
 const DURATION_MIN = 1;
 const DURATION_MAX = 15;
@@ -43,6 +44,7 @@ export default function ImageToVideo() {
         resolution,
       });
       setResultUrl(url);
+      void saveImageLocally(url, 'image-to-video');
     } catch (err) {
       setError(err instanceof Error ? err.message : "Request failed");
     } finally {
