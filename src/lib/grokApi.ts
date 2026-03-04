@@ -1,14 +1,8 @@
 import { createXai } from "@ai-sdk/xai";
 import { generateImage } from "ai";
 
-function getApiKey(): string {
-  const key = import.meta.env.VITE_GROK_API_KEY ?? null;
-  if (!key) throw new Error("VITE_GROK_API_KEY is not set in .env");
-  return key;
-}
-
-const getBaseUrl = () =>
-  import.meta.env.VITE_GROK_API_URL ?? "https://api.x.ai/v1";
+// All xAI API calls go through our server proxy — the API key never touches the browser.
+const getBaseUrl = () => "/api/xai";
 
 const XAI_CDN_PREFIXES = ["https://imgen.x.ai/", "https://vidgen.x.ai/"];
 
@@ -28,7 +22,7 @@ function grokFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Respon
 
 function getXai() {
   return createXai({
-    apiKey: getApiKey(),
+    apiKey: "proxy", // server injects the real key; this placeholder satisfies the SDK
     baseURL: getBaseUrl(),
     fetch: grokFetch,
   });
@@ -123,9 +117,9 @@ export async function imageEdit(
   imageDataUri: string
 ): Promise<string> {
   try {
-    const imageInput = imageDataUri.startsWith("http")
-      ? new Uint8Array(await (await fetch(imageDataUri)).arrayBuffer())
-      : dataUriToUint8Array(imageDataUri);
+    const imageInput = imageDataUri.startsWith("data:")
+      ? dataUriToUint8Array(imageDataUri)
+      : new Uint8Array(await (await fetch(imageDataUri)).arrayBuffer());
 
     const { images } = await generateImage({
       model: getXai().image("grok-imagine-image"),
@@ -156,7 +150,6 @@ export async function imageToVideo(
   imageDataUri: string,
   options?: { duration?: number; resolution?: string }
 ): Promise<string> {
-  const apiKey = getApiKey();
   const baseUrl = getBaseUrl().replace(/\/$/, "");
 
   const body: Record<string, unknown> = {
@@ -169,10 +162,7 @@ export async function imageToVideo(
 
   const startRes = await fetch(`${baseUrl}/videos/generations`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
 
@@ -195,9 +185,7 @@ export async function imageToVideo(
 
   const deadline = Date.now() + POLL_TIMEOUT_MS;
   while (Date.now() < deadline) {
-    const pollRes = await fetch(`${baseUrl}/videos/${requestId}`, {
-      headers: { Authorization: `Bearer ${apiKey}` },
-    });
+    const pollRes = await fetch(`${baseUrl}/videos/${requestId}`);
     if (!pollRes.ok) {
       const errText = await pollRes.text();
       throw new Error(errText || `Poll failed: ${pollRes.status}`);

@@ -1,0 +1,17 @@
+# Production — built static files + API proxy served by Node.js
+services:
+  app:
+    image: grok-frontend:prod
+    build:
+      context: .
+      target: prod
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    volumes:
+      - exports:/app/dist/exports
+    restart: unless-stopped
+
+volumes:
+  exports:

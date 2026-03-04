@@ -441,6 +441,97 @@
   margin-top: 1rem;
 }
 
+/* Session history strip (ImageToImage page) */
+.session-history {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.session-history-label {
+  font-size: 0.8rem;
+  color: #888;
+  margin: 0 0 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.session-history-strip {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.session-history-thumb-btn {
+  position: relative;
+  flex-shrink: 0;
+  width: 80px;
+  height: 80px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.03);
+  cursor: zoom-in;
+  transition: border-color 0.15s;
+}
+
+.session-history-thumb-btn:hover {
+  border-color: rgba(100, 108, 255, 0.5);
+}
+
+.session-history-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.session-history-badge {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.55rem;
+  padding: 1px 4px;
+  background: rgba(0, 0, 0, 0.65);
+  border-radius: 3px;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Session groups (Gallery page) */
+.session-group {
+  margin-top: 1.5rem;
+}
+
+.session-group:first-child {
+  margin-top: 1rem;
+}
+
+.session-group-label {
+  font-size: 0.8rem;
+  color: #888;
+  margin: 0 0 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.session-group-row {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.session-group-row .gallery-thumb-btn {
+  flex-shrink: 0;
+  width: 120px;
+  height: 120px;
+}
+
 /* Gallery */
 .gallery-grid {
   display: grid;
@@ -504,6 +595,16 @@
   gap: 0.75rem;
   font-size: 0.85rem;
   color: rgba(255, 255, 255, 0.5);
+  align-items: center;
+}
+
+.lightbox-meta-session {
+  padding: 1px 7px;
+  background: rgba(100, 108, 255, 0.2);
+  border: 1px solid rgba(100, 108, 255, 0.35);
+  border-radius: 10px;
+  font-size: 0.75rem;
+  color: #9aa0ff;
 }
 
 .lightbox-nav {
@@ -534,12 +635,167 @@
 .lightbox-nav--prev { left: 1rem; }
 .lightbox-nav--next { right: 1rem; }
 
+.lightbox-nav-mobile {
+  display: none;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.lightbox-nav-mobile-btn {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.15s;
+  user-select: none;
+}
+
+.lightbox-nav-mobile-btn:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.lightbox-nav-mobile-btn:not(:disabled):hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.lightbox-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.15s;
+  text-decoration: none;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.lightbox-icon-btn--edit {
+  background: rgba(100, 108, 255, 0.15);
+  border-color: rgba(100, 108, 255, 0.4);
+  color: #646cff;
+}
+
+.lightbox-icon-btn--edit:hover {
+  background: rgba(100, 108, 255, 0.28);
+}
+
+.lightbox-icon-btn--download {
+  background: rgba(100, 108, 255, 0.15);
+  border-color: rgba(100, 108, 255, 0.4);
+  color: #646cff;
+}
+
+.lightbox-icon-btn--download:hover {
+  background: rgba(100, 108, 255, 0.28);
+}
+
+.lightbox-icon-btn--delete {
+  background: rgba(229, 115, 115, 0.1);
+  border-color: rgba(229, 115, 115, 0.35);
+  color: #e57373;
+}
+
+.lightbox-icon-btn--delete:hover {
+  background: rgba(229, 115, 115, 0.22);
+}
+
+@media (max-width: 600px) {
+  .lightbox-nav--desktop {
+    display: none;
+  }
+
+  .lightbox-nav-mobile {
+    display: flex;
+  }
+
+  .btn-session {
+    font-size: 0.78rem;
+    padding: 0.35rem 0.7rem;
+  }
+
+  .lightbox-overlay {
+    align-items: stretch;
+    justify-content: stretch;
+  }
+
+  .lightbox-panel {
+    width: 100%;
+    max-width: 100%;
+    height: 100vh;
+    gap: 0;
+    justify-content: flex-start;
+  }
+
+  .lightbox-bottom {
+    flex-shrink: 0;
+    width: 100%;
+    padding: 0.75rem 1rem 0.5rem;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.6);
+  }
+
+  .lightbox-img {
+    flex: 1;
+    min-height: 0;
+    max-width: 100%;
+    max-height: none;
+    width: 100%;
+    border-radius: 0;
+  }
+
+  .lightbox-nav-mobile {
+    flex-shrink: 0;
+    width: 100%;
+    padding: 0.6rem 1rem;
+    box-sizing: border-box;
+    background: rgba(0, 0, 0, 0.6);
+  }
+}
+
 .lightbox-actions {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   flex-wrap: wrap;
   justify-content: center;
+}
+
+@media (prefers-color-scheme: light) {
+  .session-history {
+    border-top-color: rgba(0, 0, 0, 0.1);
+  }
+
+  .session-history-label,
+  .session-group-label {
+    color: #666;
+  }
+
+  .session-history-thumb-btn,
+  .session-group-row .gallery-thumb-btn {
+    border-color: rgba(0, 0, 0, 0.12);
+    background: rgba(0, 0, 0, 0.02);
+  }
+
+  .session-history-badge {
+    background: rgba(255, 255, 255, 0.8);
+    color: rgba(0, 0, 0, 0.6);
+  }
 }
 
 @media (prefers-color-scheme: light) {

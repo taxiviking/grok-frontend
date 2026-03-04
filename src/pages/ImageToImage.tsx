@@ -1,9 +1,17 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { imageEdit } from "../lib/grokApi";
 import ImageUpload from "../components/ImageUpload";
 import { saveImageLocally } from "../lib/saveImage";
-import { addImageToHistory } from "../lib/imageHistory";
+
+interface EditEntry {
+  prompt: string;
+  resultUrl: string;
+}
+
+function newSessionId() {
+  return crypto.randomUUID().replace(/-/g, "").slice(0, 8);
+}
 
 export default function ImageToImage() {
   const [preview, setPreview] = useState<string | null>(null);
@@ -13,11 +21,34 @@ export default function ImageToImage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [expandedImg, setExpandedImg] = useState<string | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [originalDataUrl, setOriginalDataUrl] = useState<string | null>(null);
+  const originalSaved = useRef(false);
+  const [editHistory, setEditHistory] = useState<EditEntry[]>([]);
   const location = useLocation();
 
   useEffect(() => {
     const imageUrl = (location.state as { imageUrl?: string } | null)?.imageUrl;
-    if (imageUrl) setPreview(imageUrl);
+    if (!imageUrl) return;
+    const sid = newSessionId();
+    setSessionId(sid);
+    originalSaved.current = false;
+    setEditHistory([]);
+    setResultUrl(null);
+    setBeforePreview(null);
+    fetch(imageUrl)
+      .then(r => r.blob())
+      .then(blob => new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      }))
+      .then(dataUrl => {
+        setPreview(dataUrl);
+        setOriginalDataUrl(dataUrl);
+      })
+      .catch(() => setPreview(imageUrl));
   }, [location.state]);
 
   useEffect(() => {
@@ -35,8 +66,16 @@ export default function ImageToImage() {
     setError(null);
     setResultUrl(null);
     setBeforePreview(null);
+    setEditHistory([]);
+    const sid = newSessionId();
+    setSessionId(sid);
+    originalSaved.current = false;
     const reader = new FileReader();
-    reader.onload = () => setPreview(reader.result as string);
+    reader.onload = () => {
+      const dataUrl = reader.result as string;
+      setPreview(dataUrl);
+      setOriginalDataUrl(dataUrl);
+    };
     reader.readAsDataURL(f);
   }, []);
 
@@ -48,18 +87,24 @@ export default function ImageToImage() {
     setLoading(true);
     setError(null);
     setResultUrl(null);
+    const currentPrompt = prompt.trim();
     try {
-      const url = await imageEdit(`${prompt.trim()}. Don't change facial features. All subjects are over 20 years old.`, preview);
+      const url = await imageEdit(`${currentPrompt}. Don't change facial features. All subjects are over 20 years old.`, preview);
       setBeforePreview(preview);
       setResultUrl(url);
-      void saveImageLocally(url, 'image-to-image');
-      void addImageToHistory(url, 'image-to-image');
+
+      if (!originalSaved.current && originalDataUrl && sessionId) {
+        originalSaved.current = true;
+        void saveImageLocally(originalDataUrl, 'i2i-original', sessionId);
+      }
+      void saveImageLocally(url, 'image-to-image', sessionId ?? undefined);
+      setEditHistory(prev => [...prev, { prompt: currentPrompt, resultUrl: url }]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Request failed");
     } finally {
       setLoading(false);
     }
-  }, [preview, prompt]);
+  }, [preview, prompt, originalDataUrl, sessionId]);
 
   const useResultAsSource = useCallback(() => {
     if (resultUrl) {
@@ -76,6 +121,10 @@ export default function ImageToImage() {
     setBeforePreview(null);
     setPrompt("");
     setError(null);
+    setSessionId(null);
+    setOriginalDataUrl(null);
+    originalSaved.current = false;
+    setEditHistory([]);
   }, []);
 
   return (
@@ -128,6 +177,33 @@ export default function ImageToImage() {
       </div>
 
       {error && <p className="error">{error}</p>}
+
+      {editHistory.length > 0 && originalDataUrl && (
+        <div className="session-history">
+          <p className="session-history-label">Session history</p>
+          <div className="session-history-strip">
+            <button
+              className="session-history-thumb-btn"
+              onClick={() => setExpandedImg(originalDataUrl)}
+              title="Original"
+            >
+              <img src={originalDataUrl} alt="Original" className="session-history-thumb" />
+              <span className="session-history-badge">Original</span>
+            </button>
+            {editHistory.map((entry, i) => (
+              <button
+                key={i}
+                className="session-history-thumb-btn"
+                onClick={() => setExpandedImg(entry.resultUrl)}
+                title={entry.prompt}
+              >
+                <img src={entry.resultUrl} alt={`Edit ${i + 1}`} className="session-history-thumb" />
+                <span className="session-history-badge">Edit {i + 1}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {expandedImg && (
         <div className="lightbox-overlay" onClick={() => setExpandedImg(null)}>
