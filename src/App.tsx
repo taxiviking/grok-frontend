@@ -10,6 +10,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/": "Image to Image",
   "/text-to-image": "Text to Image",
   "/image-to-video": "Image to Video",
+  "/gallery": "Gallery",
 };
 
 function usePageTitle() {
@@ -22,6 +23,7 @@ function usePageTitle() {
 import ImageToImage from "./pages/ImageToImage";
 import ImageToVideo from "./pages/ImageToVideo";
 import TextToImage from "./pages/TextToImage";
+import Gallery from "./pages/Gallery";
 import NotFound from "./pages/NotFound";
 import "./App.css";
 
@@ -32,6 +34,7 @@ function Layout({ children }: { children: React.ReactNode }) {
         <Link to="/">Image to Image</Link>
         <Link to="/text-to-image">Text to Image</Link>
         <Link to="/image-to-video">Image to Video</Link>
+        <Link to="/gallery">Gallery</Link>
       </nav>
       <main>{children}</main>
     </>
@@ -65,6 +68,14 @@ function App() {
             element={
               <Layout>
                 <ImageToVideo />
+              </Layout>
+            }
+          />
+          <Route
+            path="/gallery"
+            element={
+              <Layout>
+                <Gallery />
               </Layout>
             }
           />

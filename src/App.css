@@ -336,9 +336,92 @@
   width: 100%;
 }
 
+.expandable-img {
+  cursor: zoom-in;
+}
+
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  cursor: zoom-out;
+}
+
+.lightbox-img {
+  max-width: 90vw;
+  max-height: 90vh;
+  border-radius: 8px;
+  object-fit: contain;
+  cursor: default;
+}
+
+.before-after {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.before-after-item {
+  margin: 0;
+}
+
+.before-after-label {
+  display: block;
+  font-size: 0.8rem;
+  color: #888;
+  margin-top: 0.4rem;
+  text-align: center;
+}
+
+.result-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.25rem;
+}
+
+.btn-secondary {
+  padding: 0.45rem 1rem;
+  font-size: 0.9rem;
+  font-family: inherit;
+  background: rgba(100, 108, 255, 0.15);
+  color: #646cff;
+  border: 1px solid rgba(100, 108, 255, 0.4);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-secondary:hover {
+  background: rgba(100, 108, 255, 0.28);
+}
+
+.btn-ghost {
+  padding: 0.45rem 1rem;
+  font-size: 0.9rem;
+  font-family: inherit;
+  background: none;
+  color: #888;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.btn-ghost:hover {
+  color: #ccc;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
 .download-link {
   display: inline-block;
-  margin-top: 0.75rem;
+  margin-top: 0;
   font-size: 0.95rem;
   color: #646cff;
   text-decoration: none;
@@ -356,6 +439,127 @@
 .status {
   color: #81c784;
   margin-top: 1rem;
+}
+
+/* Gallery */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.gallery-thumb-btn {
+  position: relative;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+  aspect-ratio: 1;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.gallery-thumb-btn:hover {
+  border-color: rgba(100, 108, 255, 0.5);
+  transform: scale(1.03);
+}
+
+.gallery-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gallery-thumb-badge {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  font-size: 0.6rem;
+  padding: 2px 5px;
+  background: rgba(0, 0, 0, 0.65);
+  border-radius: 4px;
+  color: rgba(255, 255, 255, 0.75);
+  pointer-events: none;
+}
+
+.gallery-empty {
+  color: #888;
+  margin-top: 2rem;
+}
+
+.lightbox-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 90vw;
+  cursor: default;
+}
+
+.lightbox-meta {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  line-height: 1;
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 1001;
+  transition: background 0.15s;
+  user-select: none;
+}
+
+.lightbox-nav:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.lightbox-nav--prev { left: 1rem; }
+.lightbox-nav--next { right: 1rem; }
+
+.lightbox-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+@media (prefers-color-scheme: light) {
+  .gallery-thumb-btn {
+    border-color: rgba(0, 0, 0, 0.12);
+    background: rgba(0, 0, 0, 0.02);
+  }
+
+  .gallery-thumb-btn:hover {
+    border-color: rgba(100, 108, 255, 0.5);
+  }
+
+  .gallery-thumb-badge {
+    background: rgba(255, 255, 255, 0.75);
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  .lightbox-meta {
+    color: rgba(0, 0, 0, 0.45);
+  }
 }
 
 @media (prefers-color-scheme: light) {
@@ -440,6 +644,26 @@
 
   .status {
     color: #2e7d32;
+  }
+
+  .before-after-label {
+    color: #666;
+  }
+
+  .btn-ghost {
+    color: #666;
+    border-color: rgba(0, 0, 0, 0.15);
+  }
+
+  .btn-ghost:hover {
+    color: #333;
+    border-color: rgba(0, 0, 0, 0.3);
+  }
+}
+
+@media (max-width: 540px) {
+  .before-after {
+    grid-template-columns: 1fr;
   }
 }
 

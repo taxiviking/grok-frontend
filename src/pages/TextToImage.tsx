@@ -1,6 +1,7 @@
 import { useState, useCallback } from "react";
 import { textToImage } from "../lib/grokApi";
 import { saveImageLocally } from "../lib/saveImage";
+import { addImageToHistory } from "../lib/imageHistory";
 
 export default function TextToImage() {
   const [prompt, setPrompt] = useState("");
@@ -20,6 +21,7 @@ export default function TextToImage() {
       const url = await textToImage(prompt.trim());
       setResultUrl(url);
       void saveImageLocally(url, 'text-to-image');
+      void addImageToHistory(url, 'text-to-image');
     } catch (err) {
       setError(err instanceof Error ? err.message : "Request failed");
     } finally {
